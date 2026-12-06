@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#020617"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#1e293b" stroke-width="10"/>
+  <!-- Minimal stylized piano keys -->
+  <rect x="86" y="148" width="78" height="236" rx="14" fill="#f8fafc"/>
+  <rect x="174" y="148" width="78" height="236" rx="14" fill="#f59e0b"/>
+  <rect x="262" y="148" width="78" height="236" rx="14" fill="#38bdf8"/>
+  <rect x="350" y="148" width="78" height="236" rx="14" fill="#f8fafc"/>
+  <!-- Black keys -->
+  <rect x="142" y="140" width="48" height="140" rx="10" fill="#0f172a"/>
+  <rect x="230" y="140" width="48" height="140" rx="10" fill="#0f172a"/>
+  <rect x="318" y="140" width="48" height="140" rx="10" fill="#0f172a"/>
+</svg>
