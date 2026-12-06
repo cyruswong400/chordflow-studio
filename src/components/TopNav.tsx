@@ -61,11 +61,11 @@ export const TopNav: React.FC<TopNavProps> = ({
   return (
     <header className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-b border-slate-800/80 bg-slate-950/95 backdrop-blur">
       {/* Brand */}
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center gap-2 shrink-0">
         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 border border-slate-700/80 flex items-center justify-center shrink-0">
           <Piano className="w-4 h-4 text-sky-400" />
         </div>
-        <div className="hidden sm:flex flex-col leading-tight">
+        <div className="compact-hide-short hidden md:flex flex-col leading-tight whitespace-nowrap">
           <span className="text-sm font-semibold tracking-tight text-slate-50">
             ChordFlow Studio
           </span>
@@ -79,9 +79,9 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </div>
 
-      {/* 5 Practice Mode Switcher */}
+      {/* Practice Mode Switcher */}
       <nav
-        className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full"
+        className="flex items-center bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar max-w-full min-w-0"
         aria-label="練習模式"
       >
         {MODE_TABS.map((tab) => {
@@ -92,7 +92,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onModeChange(tab.id)}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`compact-btn flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 active
                   ? 'bg-slate-100 text-slate-950 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -107,9 +107,9 @@ export const TopNav: React.FC<TopNavProps> = ({
       </nav>
 
       {/* Right Status: MIDI LED + Settings */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-slate-300"
+          className="compact-btn flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-slate-300 whitespace-nowrap"
           title={
             midiState.connected
               ? `已連接 MIDI：${midiState.deviceNames.join(', ')}`
@@ -135,10 +135,10 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 transition cursor-pointer"
+            className="compact-btn flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 whitespace-nowrap transition cursor-pointer"
             aria-label="開啟設定"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400 shrink-0" />
             <span className="hidden sm:inline">題庫 / 設定</span>
           </button>
         )}

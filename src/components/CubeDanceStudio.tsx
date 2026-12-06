@@ -283,7 +283,7 @@ export const CubeDanceStudio: React.FC = () => {
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950">
       {/* Compact Top Control Strip */}
-      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/90 overflow-x-auto">
+      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/90 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/40 text-xs font-semibold text-indigo-200">
             <Box className="w-3.5 h-3.5 text-indigo-400" />

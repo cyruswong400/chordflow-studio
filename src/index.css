@@ -13,6 +13,11 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
+
+  #root {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }
 
 /* Subtle animations */
@@ -46,33 +51,94 @@
   animation: chordPop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Short-viewport mobile landscape refinements (e.g. iPhone 844x390) */
-@media (max-height: 500px) {
+/* Hide horizontal scrollbars on sleek touch toolbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Short-viewport mobile landscape refinements (e.g. Vivo / Android / iPhone 844x390–915x412) */
+@media (max-height: 540px) {
   .compact-bar {
-    padding-top: 0.25rem !important;
-    padding-bottom: 0.25rem !important;
+    padding-top: 0.18rem !important;
+    padding-bottom: 0.18rem !important;
+  }
+  .compact-rock-bar {
+    padding-top: 0.12rem !important;
+    padding-bottom: 0.12rem !important;
+  }
+  .compact-btn {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+  }
+  .compact-select {
+    height: 1.6rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 1.5rem !important;
+    white-space: nowrap !important;
+  }
+  .compact-prog-strip {
+    margin-bottom: 0.15rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
   }
   .compact-chord-title {
-    font-size: 2.15rem !important;
+    font-size: 2rem !important;
+    line-height: 1 !important;
+  }
+  .compact-rock-title {
+    font-size: 1.65rem !important;
     line-height: 1 !important;
   }
   .compact-next-title {
-    font-size: 1.35rem !important;
+    font-size: 1.25rem !important;
     line-height: 1 !important;
   }
   .compact-chord-card {
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.35rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    padding-left: 0.9rem !important;
+    padding-right: 0.9rem !important;
+  }
+  .compact-rock-card {
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+  }
+  .compact-stage-gap {
+    margin-top: 0.1rem !important;
   }
   .compact-hide-short {
     display: none !important;
   }
   .compact-piano-wrap {
-    height: 36dvh !important;
-    min-height: 102px !important;
-    padding-bottom: 0.25rem !important;
+    height: 30dvh !important;
+    min-height: 96px !important;
+    max-height: 122px !important;
+    padding-bottom: 0.18rem !important;
+  }
+  .compact-rock-piano-wrap {
+    height: 28dvh !important;
+    min-height: 90px !important;
+    max-height: 112px !important;
+    padding-bottom: 0.18rem !important;
+  }
+  .compact-rhythm-grid {
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+  .compact-rhythm-cell {
+    padding-top: 0.04rem !important;
+    padding-bottom: 0.04rem !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
   }
 }
 

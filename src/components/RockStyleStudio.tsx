@@ -822,8 +822,8 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950">
-      {/* Top Style Header Bar: Keyboard Style Selector + Sub-Tab (Overview / 15 Patterns Lab) */}
-      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/90 overflow-x-auto">
+      {/* Top Style Header Bar: Keyboard Style Selector + Sub-Tab (Overview / 24 Patterns Lab) */}
+      <div className="compact-rock-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/90 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-xs font-semibold text-rose-200">
             <Disc3 className="w-3.5 h-3.5 text-rose-400" />
@@ -883,7 +883,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 value={patternId}
                 onChange={(e) => handleSelectPattern(Number(e.target.value))}
                 aria-label="選擇 Rock 節奏型"
-                className="bg-transparent text-xs font-semibold text-slate-100 focus:outline-none cursor-pointer max-w-[165px] sm:max-w-[230px] h-6 truncate"
+                className="compact-select bg-transparent text-xs font-semibold text-slate-100 focus:outline-none cursor-pointer max-w-[165px] sm:max-w-[230px] h-6 truncate whitespace-nowrap"
               >
                 {ROCK_PATTERNS.map((p) => (
                   <option
@@ -1097,7 +1097,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
       {subTab === 'lab' && (
         <>
           {/* Progression Source & Filter Strip (Pattern Default / Presets / Diatonic / Chromatic / Flashcard) */}
-          <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1 border-b border-slate-900/90 bg-slate-950/60 overflow-x-auto">
+          <div className="compact-rock-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1 border-b border-slate-900/90 bg-slate-950/60 overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
                 {(
@@ -1138,7 +1138,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                     }
                   }}
                   aria-label="選擇搖滾或流行和弦進行"
-                  className="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100 focus:outline-none cursor-pointer max-w-[170px]"
+                  className="compact-select px-2 py-0.5 h-6 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-100 focus:outline-none cursor-pointer max-w-[170px] truncate whitespace-nowrap"
                 >
                   <optgroup label="搖滾必練">
                     {PROGRESSION_PRESETS.filter((p) => p.category === 'rock').map(
@@ -1357,7 +1357,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               {/* Center: HUGE Current Chord Card */}
               <div
                 key={prompt.id}
-                className={`compact-chord-card animate-chord-pop relative flex flex-col items-center justify-center px-5 sm:px-9 py-2 sm:py-3 rounded-2xl border transition-all ${
+                className={`compact-rock-card animate-chord-pop relative flex flex-col items-center justify-center px-5 sm:px-9 py-2 sm:py-3 rounded-2xl border transition-all ${
                   justCompleted
                     ? 'bg-emerald-500/12 border-emerald-400/50'
                     : 'bg-slate-900/70 border-slate-800/90'
@@ -1372,20 +1372,20 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                       {prompt.romanNumeral}
                     </span>
                   )}
-                  <h2 className="compact-chord-title text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-50 leading-none">
+                  <h2 className="compact-rock-title text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-50 leading-none">
                     {prompt.symbol}
                   </h2>
                 </div>
-                <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-400 font-medium leading-tight">
+                <div className="compact-stage-gap mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">
                   {prompt.inversionLabel}
                 </div>
-                <div className="mt-0.5 sm:mt-1 flex items-center flex-wrap justify-center gap-1 min-h-[18px]">
+                <div className="compact-stage-gap mt-0.5 sm:mt-1 flex items-center flex-wrap justify-center gap-1 min-h-[16px]">
                   {showHints ? (
                     <>
                       {prompt.targetMidi.map((m, idx) => (
                         <span
                           key={m}
-                          className={`px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold border ${
+                          className={`px-1.5 py-0 rounded text-[10px] sm:text-[11px] font-mono font-semibold border ${
                             commonSet.has(m)
                               ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
                               : 'bg-sky-500/15 border-sky-400/40 text-sky-300'
@@ -1437,9 +1437,9 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
             </div>
 
             {/* Interactive 2-Hand Live Beat Timeline (RH + LH Step Grid) */}
-            <div className="compact-hide-short w-full max-w-4xl rounded-xl bg-slate-900/75 border border-slate-800/90 px-2.5 py-1.5">
+            <div className="compact-rhythm-grid w-full max-w-4xl rounded-xl bg-slate-900/75 border border-slate-800/90 px-2.5 py-1.5">
               <div
-                className="grid gap-1 items-center text-center"
+                className="grid gap-0.5 sm:gap-1 items-center text-center"
                 style={{
                   gridTemplateColumns: `30px repeat(${pattern.subdivision}, minmax(0, 1fr))`,
                 }}
@@ -1453,7 +1453,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 {stepLabels.map((lbl, idx) => (
                   <span
                     key={`lbl-${idx}`}
-                    className={`text-[10px] font-mono font-semibold rounded transition ${
+                    className={`compact-rhythm-cell text-[10px] font-mono font-semibold rounded transition ${
                       activeStep === idx
                         ? 'bg-emerald-400 text-slate-950'
                         : idx % (pattern.subdivision / 4) === 0
@@ -1475,7 +1475,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                   return (
                     <span
                       key={`rh-${currentBarInPhrase}-${idx}`}
-                      className={`py-0.5 rounded text-[10px] font-mono font-bold transition ${
+                      className={`compact-rhythm-cell py-0.5 rounded text-[10px] font-mono font-bold transition ${
                         isActive
                           ? 'bg-sky-400 text-slate-950 scale-105'
                           : isRest
@@ -1500,7 +1500,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                   return (
                     <span
                       key={`lh-${currentBarInPhrase}-${idx}`}
-                      className={`py-0.5 rounded text-[10px] font-mono font-bold transition ${
+                      className={`compact-rhythm-cell py-0.5 rounded text-[10px] font-mono font-bold transition ${
                         isActive
                           ? 'bg-violet-400 text-slate-950 scale-105'
                           : isRest
@@ -1517,7 +1517,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
           </div>
 
           {/* 2-Octave Interactive Piano Keyboard */}
-          <div className="compact-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[34dvh] min-h-[126px] max-h-[220px]">
+          <div className="compact-rock-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[34dvh] min-h-[126px] max-h-[220px]">
             <PianoKeyboard
               minMidi={minMidi}
               activeMidi={mergedActiveMidi}
@@ -1542,26 +1542,26 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
           </div>
 
           {/* Bottom Bar for Style Lab */}
-          <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-slate-800/80 bg-slate-950/95">
+          <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-slate-800/80 bg-slate-950/95 overflow-x-auto no-scrollbar">
             {/* Octave Range */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 shrink-0 whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => onShiftOctave(-12)}
                 disabled={minMidi <= 36}
-                className="p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
                 aria-label="降低八度"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="px-2 text-xs font-mono text-slate-300 tabular-nums">
+              <span className="px-2 text-xs font-mono text-slate-300 tabular-nums whitespace-nowrap">
                 {lowLabel}–{highLabel}
               </span>
               <button
                 type="button"
                 onClick={() => onShiftOctave(12)}
                 disabled={minMidi >= 60}
-                className="p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
                 aria-label="升高八度"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1569,42 +1569,42 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
             </div>
 
             {/* Center: Single-Bar Demo + Root Marker */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => {
                   if (isLooping) stopAllPlayback();
                   playOneBarDemo(currentSolution, barCounter, nextChordSymbol);
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer"
+                className="compact-btn flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 whitespace-nowrap transition cursor-pointer"
               >
-                <Volume2 className="w-4 h-4" />
+                <Volume2 className="w-4 h-4 shrink-0" />
                 <span>{useRhythmDemo ? '聽本小節節奏示範' : '聽本和弦示範'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onToggleShowRootMarker}
-                className={`flex items-center gap-1 px-2.5 py-2 rounded-xl border text-[11px] font-medium transition cursor-pointer ${
+                className={`compact-btn flex items-center gap-1 px-2.5 py-2 rounded-xl border text-[11px] font-medium whitespace-nowrap transition cursor-pointer ${
                   showRootMarker
                     ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200'
                     : 'bg-slate-900 border-slate-800 text-slate-400'
                 }`}
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">顯根音</span>
               </button>
             </div>
 
             {/* Right: Prev / Next Chord */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
               <button
                 type="button"
                 onClick={stepBackward}
                 disabled={!canGoPrev}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer disabled:opacity-35"
+                className="compact-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer disabled:opacity-35"
               >
-                <SkipBack className="w-3.5 h-3.5" />
+                <SkipBack className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">上一個</span>
               </button>
               <button
@@ -1613,10 +1613,10 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                   if (isLooping) stopAllPlayback();
                   stepForward(undefined, true);
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
+                className="compact-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer"
               >
                 <span className="hidden sm:inline">下一個</span>
-                <SkipForward className="w-3.5 h-3.5" />
+                <SkipForward className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </footer>

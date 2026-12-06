@@ -55,28 +55,28 @@ export const BottomBar: React.FC<BottomBarProps> = ({
   const highLabel = Note.fromMidi(minMidi + 24);
 
   return (
-    <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-slate-800/80 bg-slate-950/95">
+    <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-slate-800/80 bg-slate-950/95 overflow-x-auto no-scrollbar">
       {/* Left: Range & Input Latch Controls */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
         <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
           <button
             type="button"
             onClick={() => onShiftOctave(-12)}
             disabled={minMidi <= 36}
-            className="p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
             title="降低一個八度"
             aria-label="降低一個八度"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
-          <span className="px-1.5 sm:px-2 text-[11px] sm:text-xs font-mono text-slate-300 tabular-nums">
+          <span className="px-1.5 sm:px-2 text-[11px] sm:text-xs font-mono text-slate-300 tabular-nums whitespace-nowrap">
             {lowLabel}–{highLabel}
           </span>
           <button
             type="button"
             onClick={() => onShiftOctave(12)}
             disabled={minMidi >= 60}
-            className="p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
             title="升高一個八度"
             aria-label="升高一個八度"
           >
@@ -88,25 +88,25 @@ export const BottomBar: React.FC<BottomBarProps> = ({
           <button
             type="button"
             onClick={onClearSelected}
-            className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300 hover:bg-slate-800 cursor-pointer"
+            className="compact-btn flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer"
             title="清除已選琴鍵"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-3 h-3 shrink-0" />
             <span className="hidden sm:inline">清除</span>
           </button>
         )}
       </div>
 
       {/* Center: Primary Fixed "Play Voicing" Demo Button */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
         <button
           type="button"
           onClick={() => onPlayDemo(demoStyle)}
-          className="flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer"
+          className="compact-btn flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 whitespace-nowrap shrink-0 transition cursor-pointer"
         >
-          <Volume2 className="w-4 h-4" />
+          <Volume2 className="w-4 h-4 shrink-0" />
           <span>一鍵聽示範</span>
-          <kbd className="hidden md:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-950/20 text-slate-950">
+          <kbd className="compact-hide-short hidden md:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-950/20 text-slate-950">
             Space
           </kbd>
         </button>
@@ -114,7 +114,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         <button
           type="button"
           onClick={onToggleDemoStyle}
-          className="hidden sm:flex items-center px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 transition cursor-pointer"
+          className="compact-btn hidden sm:flex items-center px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 whitespace-nowrap shrink-0 transition cursor-pointer"
           title="切換示範播放方式：柱式和弦 / 琶音分解"
         >
           {demoStyle === 'block' ? '柱式' : '琶音'}
@@ -123,7 +123,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         <button
           type="button"
           onClick={onToggleAutoPlayOnStep}
-          className={`flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium transition cursor-pointer ${
+          className={`compact-btn flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium whitespace-nowrap shrink-0 transition cursor-pointer ${
             autoPlayOnStep
               ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
               : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
@@ -142,7 +142,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         <button
           type="button"
           onClick={onTogglePlayBassRoot}
-          className={`flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium transition cursor-pointer ${
+          className={`compact-btn flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium whitespace-nowrap shrink-0 transition cursor-pointer ${
             playBassRoot
               ? 'bg-violet-500/20 border-violet-400/50 text-violet-200'
               : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
@@ -158,7 +158,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         <button
           type="button"
           onClick={onToggleShowRootMarker}
-          className={`flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium transition cursor-pointer ${
+          className={`compact-btn flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl border text-[11px] font-medium whitespace-nowrap shrink-0 transition cursor-pointer ${
             showRootMarker
               ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200'
               : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
@@ -173,7 +173,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
       </div>
 
       {/* Right: Color Legend + Skip */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
         <div className="hidden lg:flex items-center gap-3 text-[11px] text-slate-400">
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
@@ -194,11 +194,11 @@ export const BottomBar: React.FC<BottomBarProps> = ({
             type="button"
             onClick={onPrevChord}
             disabled={!canGoPrev}
-            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+            className="compact-btn flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
             title="返回上一個和弦 (←)"
             aria-label="返回上一個和弦"
           >
-            <SkipBack className="w-3.5 h-3.5" />
+            <SkipBack className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">上一個</span>
           </button>
 
@@ -206,12 +206,12 @@ export const BottomBar: React.FC<BottomBarProps> = ({
             type="button"
             onClick={onSkipChord}
             disabled={!canGoNext}
-            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+            className="compact-btn flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
             title="跳至下一個和弦 (→)"
             aria-label="跳至下一個和弦"
           >
             <span className="hidden sm:inline">下一個</span>
-            <SkipForward className="w-3.5 h-3.5" />
+            <SkipForward className="w-3.5 h-3.5 shrink-0" />
           </button>
         </div>
       </div>

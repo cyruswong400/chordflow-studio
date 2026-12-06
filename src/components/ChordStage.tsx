@@ -49,7 +49,7 @@ export const ChordStage: React.FC<ChordStageProps> = ({
     <section className="flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-6 py-1 sm:py-2 relative overflow-hidden">
       {/* Progression Bar with Roman Numerals (Voice Leading) */}
       {progressionChords && progressionChords.length > 0 && (
-        <div className="compact-hide-short w-full max-w-3xl mb-1.5 sm:mb-2 flex items-center justify-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div className="compact-prog-strip w-full max-w-3xl mb-1.5 sm:mb-2 flex items-center justify-center gap-1 overflow-x-auto no-scrollbar py-0.5">
           {progressionChords.map((chord, idx) => {
             const isCurrent = idx === progressionIndex;
             const roman = progressionRomans?.[idx];
@@ -219,7 +219,7 @@ export const ChordStage: React.FC<ChordStageProps> = ({
           </div>
 
           {/* Inversion / Voicing Subtitle */}
-          <div className="mt-1 sm:mt-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-400">
+          <div className="compact-stage-gap mt-1 sm:mt-2 flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-400">
             <span>
               {mode === 'challenge' && !showHints && !challengeHitCurrent
                 ? isOpeningFreeVoicing
@@ -230,7 +230,7 @@ export const ChordStage: React.FC<ChordStageProps> = ({
           </div>
 
           {/* Target Note Pills (hidden during blind mode until hit/error) */}
-          <div className="mt-1 sm:mt-2 flex items-center gap-1.5 min-h-[20px]">
+          <div className="compact-stage-gap mt-1 sm:mt-2 flex items-center gap-1.5 min-h-[18px]">
             {showHints || challengeHitCurrent ? (
               currentPrompt.targetMidi.map((midi, idx) => {
                 const isCommon = commonSet.has(midi);

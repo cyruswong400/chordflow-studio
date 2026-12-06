@@ -139,7 +139,7 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
           : `自訂 ${drillConfig.selectedKeys.length} 調`;
 
     return (
-      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto">
+      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -191,7 +191,7 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
     const jazzPresets = PROGRESSION_PRESETS.filter((p) => p.category === 'jazz');
 
     return (
-      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto">
+      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto no-scrollbar">
         {/* Preset & Custom Progression + 1-Click Transpose + Loop Playback */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <select
@@ -214,7 +214,7 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
               if (found) onSelectPreset(found);
             }}
             aria-label="選擇和弦進行預設包"
-            className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-100 focus:outline-none focus:border-sky-400 cursor-pointer max-w-[145px] lg:max-w-[220px]"
+            className="compact-select px-2 py-1 h-7 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-100 focus:outline-none focus:border-sky-400 cursor-pointer max-w-[145px] lg:max-w-[220px] truncate whitespace-nowrap"
           >
             {savedProgressions.length > 0 && (
               <optgroup label="我的收藏">
@@ -396,8 +396,8 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
     ];
 
     return (
-      <div className="compact-bar shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80">
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
           {isChromatic ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-xs font-semibold text-rose-300">
               <Flame className="w-3.5 h-3.5" />
@@ -530,8 +530,8 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
 
   // Mode C: Tempo Challenge Strip
   return (
-    <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80">
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+    <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/80 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
         <button
           type="button"
           onClick={onToggleChallenge}
@@ -670,7 +670,7 @@ export const ModeStrip: React.FC<ModeStripProps> = ({
       </div>
 
       {/* Live Challenge Metrics HUD */}
-      <div className="flex items-center gap-3 text-xs tabular-nums">
+      <div className="flex items-center gap-3 text-xs tabular-nums shrink-0 whitespace-nowrap">
         <span className="flex items-center gap-1 text-amber-300 font-semibold">
           <Flame className="w-3.5 h-3.5" />
           {challengeStreak}
