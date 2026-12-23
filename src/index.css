@@ -1,5 +1,128 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   ChordFlow Studio — Editorial & Tactile Theme Tokens
+   Themes: oled (Pure OLED Black), morandi (Calm Morandi Charcoal), ivory (Warm Paper)
+   ========================================================================== */
+
+:root,
+html[data-theme="oled"] {
+  --surface-canvas: #000000;
+  --surface-elevated: #0a0b0e;
+  --surface-card: rgba(255, 255, 255, 0.032);
+  --surface-card-hover: rgba(255, 255, 255, 0.058);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text-primary: #f6f5f2;
+  --text-secondary: #9ca3af;
+  --text-muted: #64748b;
+  --stage-glow: rgba(148, 163, 184, 0.11);
+  --felt-strip: linear-gradient(90deg, #3b0d14 0%, #5c1622 50%, #3b0d14 100%);
+  --keybed-bg: linear-gradient(180deg, #0d0f14 0%, #050608 100%);
+
+  /* SVG Engraving Tokens (Dark) */
+  --staff-bg: #070b14;
+  --staff-line: rgba(148, 163, 184, 0.3);
+  --staff-bar: rgba(148, 163, 184, 0.5);
+  --staff-clef: rgba(226, 232, 240, 0.78);
+  --staff-note: #38bdf8;
+  --staff-note-stroke: #e0f2fe;
+  --staff-root: #a78bfa;
+  --staff-root-stroke: #ede9fe;
+  --staff-acc: #7dd3fc;
+  --staff-acc-root: #c4b5fd;
+  --staff-empty: rgba(148, 163, 184, 0.55);
+
+  --cof-wedge: rgba(255, 255, 255, 0.03);
+  --cof-wedge-inner: rgba(255, 255, 255, 0.02);
+  --cof-wedge-neighbor: rgba(255, 255, 255, 0.08);
+  --cof-wedge-neighbor-inner: rgba(255, 255, 255, 0.06);
+  --cof-active-bg: #f8fafc;
+  --cof-active-fg: #030712;
+  --cof-minor-active-bg: #a78bfa;
+  --cof-minor-active-fg: #030712;
+  --cof-text: #f8fafc;
+  --cof-text-dim: #94a3b8;
+  --cof-text-muted: #64748b;
+  --cof-hub-bg: #070b14;
+  --cof-stroke: rgba(3, 7, 18, 0.92);
+  --cof-sig: rgba(148, 163, 184, 0.58);
+  --cof-sig-active: #38bdf8;
+
+  --arc-stroke: #38bdf8;
+  --arc-label: #bae6fd;
+  --arc-common: #f59e0b;
+  --arc-common-dot: #fbbf24;
+}
+
+html[data-theme="morandi"] {
+  --surface-canvas: #111419;
+  --surface-elevated: #181c23;
+  --surface-card: rgba(226, 232, 240, 0.042);
+  --surface-card-hover: rgba(226, 232, 240, 0.075);
+  --border-hairline: rgba(203, 213, 225, 0.1);
+  --border-strong: rgba(203, 213, 225, 0.18);
+  --text-primary: #eceae4;
+  --text-secondary: #a7b0bd;
+  --text-muted: #768193;
+  --stage-glow: rgba(139, 184, 168, 0.12);
+  --felt-strip: linear-gradient(90deg, #3a4a45 0%, #50665f 50%, #3a4a45 100%);
+  --keybed-bg: linear-gradient(180deg, #1b2028 0%, #101318 100%);
+
+  --staff-bg: #151922;
+  --cof-hub-bg: #151922;
+  --cof-stroke: rgba(17, 20, 25, 0.92);
+}
+
+html[data-theme="ivory"] {
+  --surface-canvas: #f3efe6;
+  --surface-elevated: #fcfaf5;
+  --surface-card: rgba(255, 255, 255, 0.88);
+  --surface-card-hover: #ffffff;
+  --border-hairline: rgba(24, 24, 27, 0.11);
+  --border-strong: rgba(24, 24, 27, 0.2);
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+  --stage-glow: rgba(180, 148, 102, 0.14);
+  --felt-strip: linear-gradient(90deg, #6e1d27 0%, #8f2633 50%, #6e1d27 100%);
+  --keybed-bg: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+
+  /* Crisp Engraved Sheet-Music Paper Tokens (Ivory Light Mode) */
+  --staff-bg: #fdfbf7;
+  --staff-line: rgba(24, 24, 27, 0.28);
+  --staff-bar: rgba(24, 24, 27, 0.55);
+  --staff-clef: #18181b;
+  --staff-note: #0369a1;
+  --staff-note-stroke: #0c4a6e;
+  --staff-root: #6d28d9;
+  --staff-root-stroke: #4c1d95;
+  --staff-acc: #0369a1;
+  --staff-acc-root: #6d28d9;
+  --staff-empty: #52525b;
+
+  --cof-wedge: rgba(24, 24, 27, 0.055);
+  --cof-wedge-inner: rgba(24, 24, 27, 0.035);
+  --cof-wedge-neighbor: rgba(24, 24, 27, 0.12);
+  --cof-wedge-neighbor-inner: rgba(24, 24, 27, 0.09);
+  --cof-active-bg: #18181b;
+  --cof-active-fg: #fafaf9;
+  --cof-minor-active-bg: #6d28d9;
+  --cof-minor-active-fg: #fafaf9;
+  --cof-text: #18181b;
+  --cof-text-dim: #3f3f46;
+  --cof-text-muted: #52525b;
+  --cof-hub-bg: #fdfbf7;
+  --cof-stroke: #f3efe6;
+  --cof-sig: #52525b;
+  --cof-sig-active: #0369a1;
+
+  --arc-stroke: #0284c7;
+  --arc-label: #0369a1;
+  --arc-common: #b45309;
+  --arc-common-dot: #d97706;
+}
+
 @layer base {
   html,
   body,
@@ -8,38 +131,304 @@
     width: 100%;
     overflow: hidden;
     overscroll-behavior: none;
-    background-color: #020617;
-    color: #f8fafc;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  #root {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    transition: background-color 220ms ease, color 220ms ease;
   }
 }
 
-/* Subtle animations */
+/* ==========================================================================
+   Comprehensive Warm Ivory Paper Contrast System (WCAG AA/AAA)
+   Exempts physical dark hardware blocks marked with [data-surface="dark-hardware"]
+   ========================================================================== */
+
+html[data-theme="ivory"] .theme-canvas {
+  background-color: var(--surface-canvas) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="ivory"] .theme-bar {
+  background-color: rgba(243, 239, 230, 0.94) !important;
+  border-color: rgba(24, 24, 27, 0.11) !important;
+}
+
+html[data-theme="ivory"] .theme-text-strong {
+  color: #18181b !important;
+}
+
+html[data-theme="ivory"] .theme-text-muted {
+  color: #52525b !important;
+}
+
+html[data-theme="ivory"] .theme-card {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(24, 24, 27, 0.11) !important;
+  box-shadow: 0 8px 28px -14px rgba(24, 24, 27, 0.14);
+}
+
+html[data-theme="ivory"] .theme-pill {
+  background-color: rgba(24, 24, 27, 0.055) !important;
+  border-color: rgba(24, 24, 27, 0.12) !important;
+  color: #27272a !important;
+}
+
+html[data-theme="ivory"] .theme-pill-active {
+  background-color: #18181b !important;
+  border-color: #18181b !important;
+  color: #fafaf9 !important;
+}
+
+/* Dark canvases & panels across all studio workspaces -> Warm Ivory Paper */
+html[data-theme="ivory"] :not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  --tw-border-opacity: 1;
+}
+
+html[data-theme="ivory"] [class*="bg-[#030712]"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-slate-950"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-black/40"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-black/50"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  background-color: rgba(243, 239, 230, 0.94) !important;
+}
+
+html[data-theme="ivory"] [class*="bg-[#050914]"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-[#0b1120]"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-slate-900"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  background-color: #fcfaf5 !important;
+}
+
+/* Subtle dark-mode white translucencies -> Soft warm-stone ink translucencies */
+html[data-theme="ivory"] [class*="bg-white/[0.02"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-white/[0.03"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-white/[0.04"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-white/[0.05"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-white/[0.06"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="bg-white/[0.07"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  background-color: rgba(24, 24, 27, 0.045) !important;
+}
+
+html[data-theme="ivory"] [class*="hover:bg-white/"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *):hover {
+  background-color: rgba(24, 24, 27, 0.09) !important;
+}
+
+/* White hairlines -> Warm ink hairlines */
+html[data-theme="ivory"] [class*="border-white/"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="border-slate-800"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] [class*="border-slate-700"]:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  border-color: rgba(24, 24, 27, 0.12) !important;
+}
+
+/* High-contrast active white buttons in dark mode -> Deep Ink buttons with Ivory text */
+html[data-theme="ivory"] .bg-slate-100:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) {
+  background-color: #18181b !important;
+  border-color: #18181b !important;
+  color: #fafaf9 !important;
+}
+html[data-theme="ivory"] .bg-slate-100:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *) * {
+  color: #fafaf9 !important;
+}
+html[data-theme="ivory"] .bg-slate-100:not([data-surface="dark-hardware"]) kbd {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  color: #fafaf9 !important;
+}
+html[data-theme="ivory"] .bg-slate-100:not([data-surface="dark-hardware"]):not([data-surface="dark-hardware"] *):hover {
+  background-color: #27272a !important;
+}
+
+/* Preserve crisp white text inside dark zinc/solid accent buttons */
+html[data-theme="ivory"] .bg-zinc-900,
+html[data-theme="ivory"] .bg-zinc-900 *,
+html[data-theme="ivory"] .bg-violet-600,
+html[data-theme="ivory"] .bg-violet-600 *,
+html[data-theme="ivory"] .bg-emerald-500,
+html[data-theme="ivory"] .bg-emerald-500 *,
+html[data-theme="ivory"] .bg-rose-500,
+html[data-theme="ivory"] .bg-rose-500 * {
+  color: #fafaf9 !important;
+}
+
+/* Primary & secondary ink text readability */
+html[data-theme="ivory"] .text-slate-50:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *),
+html[data-theme="ivory"] .text-slate-100:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *),
+html[data-theme="ivory"] .text-white:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *):not(.bg-violet-600 *):not(.bg-rose-500 *) {
+  color: #18181b !important;
+}
+
+html[data-theme="ivory"] .text-slate-200:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *),
+html[data-theme="ivory"] .text-slate-300:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *) {
+  color: #27272a !important;
+}
+
+html[data-theme="ivory"] .text-slate-400:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *) {
+  color: #4b5563 !important;
+}
+
+html[data-theme="ivory"] .text-slate-500:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *):not(.bg-zinc-900 *) {
+  color: #52525b !important;
+}
+
+/* Musical Semantic Accent Inks (deepened for WCAG AA/AAA readability on warm paper) */
+html[data-theme="ivory"] [class*="text-sky-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #0369a1 !important;
+}
+html[data-theme="ivory"] [class*="text-amber-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #b45309 !important;
+}
+html[data-theme="ivory"] [class*="text-emerald-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #047857 !important;
+}
+html[data-theme="ivory"] [class*="text-violet-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *),
+html[data-theme="ivory"] [class*="text-indigo-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #6d28d9 !important;
+}
+html[data-theme="ivory"] [class*="text-orange-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #c2410c !important;
+}
+html[data-theme="ivory"] [class*="text-rose-"]:not([data-surface="dark-hardware"] *):not(.bg-slate-100 *) {
+  color: #be123c !important;
+}
+
+/* Native select & input controls in Ivory mode */
+html[data-theme="ivory"] select:not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] input[type="text"]:not([data-surface="dark-hardware"] *),
+html[data-theme="ivory"] textarea:not([data-surface="dark-hardware"] *) {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border-color: rgba(24, 24, 27, 0.16) !important;
+}
+html[data-theme="ivory"] option {
+  background-color: #fcfaf5;
+  color: #18181b;
+}
+
+/* Editorial serif headline font (Craft / Apple Music Classical aesthetic) */
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, 'Noto Serif TC', 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+}
+
+.font-mono-studio {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Ambient atmospheric stage spotlight */
+.studio-stage-bg {
+  background: radial-gradient(
+    72% 58% at 50% 38%,
+    var(--stage-glow) 0%,
+    transparent 100%
+  );
+}
+
+/* Craft-inspired magazine cover card with silky lift & inner top highlight */
+.craft-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease,
+    background-color 220ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -18px rgba(0, 0, 0, 0.75);
+}
+
+html[data-theme="ivory"] .craft-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 30px -18px rgba(24, 24, 27, 0.16);
+}
+
+.craft-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 40px -20px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="ivory"] .craft-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 36px -18px rgba(24, 24, 27, 0.22);
+}
+
+.craft-card:active {
+  transform: scale(0.988);
+}
+
+/* Teenage Engineering / Acoustic Piano Tactile Hardware Keybed */
+.te-keybed {
+  background: var(--keybed-bg);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.7),
+    0 20px 50px -24px rgba(0, 0, 0, 0.9);
+}
+
+.te-felt-strip {
+  background: var(--felt-strip);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.te-white-key {
+  background: linear-gradient(180deg, #f3f2ee 0%, #fcfbf8 16%, #efede7 90%, #dcd9d0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 0 rgba(148, 140, 126, 0.32),
+    0 2px 3px rgba(0, 0, 0, 0.32);
+}
+
+.te-white-key:hover {
+  background: linear-gradient(180deg, #faf9f6 0%, #ffffff 18%, #f6f4ef 90%, #e4e1d8 100%);
+}
+
+.te-white-key-pressed {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.te-black-key {
+  background: linear-gradient(180deg, #2b2f38 0%, #171a20 12%, #0c0e12 86%, #1f232b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -4px 4px rgba(0, 0, 0, 0.75),
+    0 5px 10px rgba(0, 0, 0, 0.65);
+}
+
+.te-black-key:hover {
+  background: linear-gradient(180deg, #353a46 0%, #1e222a 14%, #111318 86%, #282d37 100%);
+}
+
+.te-black-key-pressed {
+  transform: translateX(-50%) translateY(2px) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Tactile musical feedback animations */
 @keyframes wrongFlash {
   0% {
     background-color: rgba(244, 63, 94, 0.85);
-    box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.9);
+    box-shadow: inset 0 0 16px rgba(244, 63, 94, 0.85);
   }
   100% {
-    background-color: rgba(244, 63, 94, 0.15);
+    background-color: rgba(244, 63, 94, 0.16);
     box-shadow: none;
   }
 }
 
 .animate-wrong-flash {
-  animation: wrongFlash 420ms ease-out forwards;
+  animation: wrongFlash 380ms ease-out forwards;
 }
 
 @keyframes chordPop {
   0% {
-    opacity: 0.4;
-    transform: translateY(4px) scale(0.985);
+    opacity: 0.45;
+    transform: translateY(5px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -48,10 +437,65 @@
 }
 
 .animate-chord-pop {
-  animation: chordPop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: chordPop 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Hide horizontal scrollbars on sleek touch toolbars */
+@keyframes popoverIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popoverIn 170ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wrong-flash,
+  .animate-chord-pop,
+  .animate-popover-in,
+  .craft-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Short-viewport mobile landscape refinements (e.g. Vivo / iPhone 844x390) */
+@media (max-height: 500px) {
+  .compact-bar {
+    padding-top: 0.22rem !important;
+    padding-bottom: 0.22rem !important;
+  }
+  .compact-chord-title {
+    font-size: 2.15rem !important;
+    line-height: 1 !important;
+  }
+  .compact-next-title {
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+  }
+  .compact-chord-card {
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+  .compact-hide-short {
+    display: none !important;
+  }
+  .compact-piano-wrap {
+    height: 36dvh !important;
+    min-height: 102px !important;
+    padding-bottom: 0.25rem !important;
+  }
+}
+
+/* Hide scrollbars cleanly where horizontal scrolling is optional */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -60,89 +504,7 @@
   scrollbar-width: none;
 }
 
-/* Short-viewport mobile landscape refinements (e.g. Vivo / Android / iPhone 844x390–915x412) */
-@media (max-height: 540px) {
-  .compact-bar {
-    padding-top: 0.18rem !important;
-    padding-bottom: 0.18rem !important;
-  }
-  .compact-rock-bar {
-    padding-top: 0.12rem !important;
-    padding-bottom: 0.12rem !important;
-  }
-  .compact-btn {
-    padding-top: 0.2rem !important;
-    padding-bottom: 0.2rem !important;
-  }
-  .compact-select {
-    height: 1.6rem !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    line-height: 1.5rem !important;
-    white-space: nowrap !important;
-  }
-  .compact-prog-strip {
-    margin-bottom: 0.15rem !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-  }
-  .compact-chord-title {
-    font-size: 2rem !important;
-    line-height: 1 !important;
-  }
-  .compact-rock-title {
-    font-size: 1.65rem !important;
-    line-height: 1 !important;
-  }
-  .compact-next-title {
-    font-size: 1.25rem !important;
-    line-height: 1 !important;
-  }
-  .compact-chord-card {
-    padding-top: 0.2rem !important;
-    padding-bottom: 0.2rem !important;
-    padding-left: 0.9rem !important;
-    padding-right: 0.9rem !important;
-  }
-  .compact-rock-card {
-    padding-top: 0.15rem !important;
-    padding-bottom: 0.15rem !important;
-    padding-left: 0.85rem !important;
-    padding-right: 0.85rem !important;
-  }
-  .compact-stage-gap {
-    margin-top: 0.1rem !important;
-  }
-  .compact-hide-short {
-    display: none !important;
-  }
-  .compact-piano-wrap {
-    height: 30dvh !important;
-    min-height: 96px !important;
-    max-height: 122px !important;
-    padding-bottom: 0.18rem !important;
-  }
-  .compact-rock-piano-wrap {
-    height: 28dvh !important;
-    min-height: 90px !important;
-    max-height: 112px !important;
-    padding-bottom: 0.18rem !important;
-  }
-  .compact-rhythm-grid {
-    padding-top: 0.15rem !important;
-    padding-bottom: 0.15rem !important;
-    padding-left: 0.45rem !important;
-    padding-right: 0.45rem !important;
-  }
-  .compact-rhythm-cell {
-    padding-top: 0.04rem !important;
-    padding-bottom: 0.04rem !important;
-    font-size: 9px !important;
-    line-height: 1.1 !important;
-  }
-}
-
-/* Custom sleek scrollbars for compact drawers/modals */
+/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -151,9 +513,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: rgba(148, 163, 184, 0.45);
 }

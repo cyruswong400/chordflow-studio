@@ -5,7 +5,11 @@ export type PracticeMode =
   | 'chromatic-random'
   | 'challenge'
   | 'styles'
-  | 'cube-dance';
+  | 'cube-dance'
+  | 'reference'
+  | 'virtual-piano';
+
+export type ReferenceSubTab = 'chords' | 'circle' | 'scales';
 
 export type RandomChordPool = 'triads' | 'sevenths' | 'both';
 

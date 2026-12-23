@@ -49,6 +49,7 @@ import type {
   RandomScaleType,
 } from '../types/music';
 import { PianoKeyboard } from './PianoKeyboard';
+import { RockPianoRoll } from './RockPianoRoll';
 
 type StyleSubTab = 'overview' | 'lab';
 type RockProgressionSource =
@@ -66,26 +67,6 @@ interface RockStyleStudioProps {
   playBassRoot: boolean;
   externalActiveMidi: Set<number>;
 }
-
-const STEP_LABELS_8 = ['1', '&', '2', '&', '3', '&', '4', '&'];
-const STEP_LABELS_16 = [
-  '1',
-  'e',
-  '&',
-  'a',
-  '2',
-  'e',
-  '&',
-  'a',
-  '3',
-  'e',
-  '&',
-  'a',
-  '4',
-  'e',
-  '&',
-  'a',
-];
 
 export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
   minMidi,
@@ -126,6 +107,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
   const [demoHighlightMidi, setDemoHighlightMidi] = useState<Set<number>>(
     () => new Set()
   );
+  const [liveBassMidi, setLiveBassMidi] = useState<number[]>([]);
   const [blindMode, setBlindMode] = useState<boolean>(false);
   const [blindRevealed, setBlindRevealed] = useState<boolean>(false);
 
@@ -245,6 +227,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
     oneBarTimersRef.current = [];
     setActiveStep(-1);
     setDemoHighlightMidi(new Set());
+    setLiveBassMidi([]);
     pianoEngine.sharpCut();
   }, []);
 
@@ -386,6 +369,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               Math.max(0.18, ev.lhDurationBeats * beatSec)
             );
             ev.lhMidi.forEach((m) => sounding.add(m));
+            setLiveBassMidi(ev.lhMidi);
           }
           if (ev.rhGraceMidi && ev.rhGraceMidi.length > 0) {
             pianoEngine.playGrooveNotes(ev.rhGraceMidi, Math.max(55, ev.rhVelocity - 14), 0.08);
@@ -417,6 +401,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
       const endId = window.setTimeout(() => {
         setActiveStep(-1);
         setDemoHighlightMidi(new Set());
+        setLiveBassMidi([]);
       }, Math.round(elapsedMs) + 60);
       oneBarTimersRef.current.push(endId);
     },
@@ -644,6 +629,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
           Math.max(0.18, ev.lhDurationBeats * beatSec)
         );
         ev.lhMidi.forEach((m) => sounding.add(m));
+        setLiveBassMidi(ev.lhMidi);
       }
       if (ev.rhGraceMidi && ev.rhGraceMidi.length > 0) {
         pianoEngine.playGrooveNotes(ev.rhGraceMidi, Math.max(55, ev.rhVelocity - 14), 0.08);
@@ -805,7 +791,6 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
     history.length > 0 ||
     ((source === 'pattern-default' || source === 'presets') &&
       activeChords.length > 1);
-  const stepLabels = pattern.subdivision === 16 ? STEP_LABELS_16 : STEP_LABELS_8;
   const totalVisualBars = Math.max(
     pattern.rhVisualBars?.length ?? 1,
     pattern.lhVisualBars?.length ?? 1
@@ -817,20 +802,59 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
   const activeLhVisual = pattern.lhVisualBars
     ? pattern.lhVisualBars[barCounter % pattern.lhVisualBars.length]
     : pattern.lhVisual;
+
+  // Precompute current bar's exact GrooveStepEvents for the Mini Piano Roll & LH Bass Monitor
+  const previewBarEvents = useMemo(() => {
+    const upcomingSol = nextChordSymbol
+      ? solveRockVoicing(
+          nextChordSymbol,
+          currentSolution.prompt.targetMidi,
+          pattern.voicingMode,
+          minMidi,
+          maxMidi,
+          'roll-next',
+          keyCenterForRoman
+        )
+      : null;
+    return buildRockBarEvents(
+      pattern,
+      currentSolution,
+      upcomingSol,
+      barCounter,
+      minMidi
+    );
+  }, [
+    pattern,
+    currentSolution,
+    nextChordSymbol,
+    barCounter,
+    minMidi,
+    maxMidi,
+    keyCenterForRoman,
+  ]);
+
+  const staticBassMidi = useMemo(() => {
+    const firstLh = previewBarEvents.find((e) => e.lhMidi.length > 0);
+    return firstLh ? firstLh.lhMidi : [getRockBassRoot(prompt.symbol, minMidi)];
+  }, [previewBarEvents, prompt.symbol, minMidi]);
+
+  const displayedBassMidi =
+    liveBassMidi.length > 0 ? liveBassMidi : staticBassMidi;
+  const displayedBassLabels = displayedBassMidi.map((m) => Note.fromMidi(m));
   const lowLabel = Note.fromMidi(minMidi);
   const highLabel = Note.fromMidi(minMidi + 24);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950">
-      {/* Top Style Header Bar: Keyboard Style Selector + Sub-Tab (Overview / 24 Patterns Lab) */}
-      <div className="compact-rock-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-slate-900 bg-slate-950/90 overflow-x-auto no-scrollbar">
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#030712]">
+      {/* Top Style Header Bar: Monochrome Chrome */}
+      <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-white/[0.06] bg-[#030712]/90 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-xs font-semibold text-rose-200">
-            <Disc3 className="w-3.5 h-3.5 text-rose-400" />
-            <span>Rock Music 風格教室</span>
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-slate-300">
+            <Disc3 className="w-3.5 h-3.5 text-slate-400" />
+            <span>Rock Music</span>
           </span>
 
-          <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+          <div className="flex items-center bg-white/[0.04] p-0.5 rounded-lg border border-white/[0.08]">
             <button
               type="button"
               onClick={() => {
@@ -840,7 +864,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] sm:text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                 subTab === 'overview'
                   ? 'bg-slate-100 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -851,8 +875,8 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               onClick={() => setSubTab('lab')}
               className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] sm:text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                 subTab === 'lab'
-                  ? 'bg-sky-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-slate-100 text-slate-950 font-semibold'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <Music className="w-3.5 h-3.5" />
@@ -866,7 +890,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
         {subTab === 'lab' && (
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Pattern 01-24 Selector */}
-            <div className="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5">
+            <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-lg p-0.5">
               <button
                 type="button"
                 onClick={() =>
@@ -883,7 +907,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 value={patternId}
                 onChange={(e) => handleSelectPattern(Number(e.target.value))}
                 aria-label="選擇 Rock 節奏型"
-                className="compact-select bg-transparent text-xs font-semibold text-slate-100 focus:outline-none cursor-pointer max-w-[165px] sm:max-w-[230px] h-6 truncate whitespace-nowrap"
+                className="bg-transparent text-xs font-semibold text-slate-100 focus:outline-none cursor-pointer max-w-[165px] sm:max-w-[235px] h-6 truncate whitespace-nowrap"
               >
                 {ROCK_PATTERNS.map((p) => (
                   <option
@@ -1096,10 +1120,10 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
       {/* TAB 2: 15 ROCK RHYTHM PATTERNS INTERACTIVE LAB */}
       {subTab === 'lab' && (
         <>
-          {/* Progression Source & Filter Strip (Pattern Default / Presets / Diatonic / Chromatic / Flashcard) */}
-          <div className="compact-rock-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1 border-b border-slate-900/90 bg-slate-950/60 overflow-x-auto no-scrollbar">
+          {/* Progression Source & Filter Strip (Monochrome Chrome) */}
+          <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1 border-b border-white/[0.06] bg-[#030712]/70 overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+              <div className="flex items-center bg-white/[0.04] p-0.5 rounded-lg border border-white/[0.08] text-[11px]">
                 {(
                   [
                     { id: 'pattern-default', label: '範例進行' },
@@ -1115,8 +1139,8 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                     onClick={() => setSource(item.id)}
                     className={`px-2 py-0.5 rounded-md font-medium transition cursor-pointer ${
                       source === item.id
-                        ? 'bg-amber-400 text-slate-950 font-semibold'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-slate-100 text-slate-950 font-semibold'
+                        : 'text-slate-400 hover:text-slate-100'
                     }`}
                   >
                     {item.label}
@@ -1243,20 +1267,20 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               )}
             </div>
 
-            {/* Right: Demo Mode Toggle ("聽時選擇要不要作為示範") + Blind Toggle */}
+            {/* Right: Demo Mode Toggle + Blind Toggle (Monochrome) */}
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setUseRhythmDemo((v) => !v)}
                 className={`flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                   useRhythmDemo
-                    ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
-                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-slate-100 border-slate-100 text-slate-950 font-semibold'
+                    : 'bg-white/[0.04] border-white/[0.08] text-slate-400 hover:text-slate-100'
                 }`}
                 title="開啟時播放完整雙手 Rock 節奏示範；關閉時僅播放單純和弦 Voicing 供自行練習節奏"
               >
                 <Volume2 className="w-3 h-3" />
-                <span>{useRhythmDemo ? '節奏示範：開' : '僅播和弦'}</span>
+                <span>{useRhythmDemo ? '節奏示範' : '僅播和弦'}</span>
               </button>
 
               <button
@@ -1267,8 +1291,8 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 }}
                 className={`flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                   blindMode
-                    ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
-                    : 'bg-sky-500/15 border-sky-400/50 text-sky-300'
+                    ? 'bg-slate-100 border-slate-100 text-slate-950 font-semibold'
+                    : 'bg-white/[0.04] border-white/[0.08] text-slate-400 hover:text-slate-100'
                 }`}
               >
                 {blindMode ? (
@@ -1287,7 +1311,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
           </div>
 
           {/* Main Interactive Stage */}
-          <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-5 py-0.5 sm:py-1.5 gap-1 overflow-hidden">
+          <div className="studio-stage-bg flex-1 min-h-0 flex flex-col items-center justify-center px-3 sm:px-5 py-0.5 sm:py-1.5 gap-1.5 overflow-hidden">
             {/* Progression Pills (when using pattern-default or presets) */}
             {activeChords.length > 0 && (
               <div className="compact-hide-short w-full max-w-4xl flex items-center justify-center gap-1 overflow-x-auto no-scrollbar">
@@ -1357,10 +1381,10 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               {/* Center: HUGE Current Chord Card */}
               <div
                 key={prompt.id}
-                className={`compact-rock-card animate-chord-pop relative flex flex-col items-center justify-center px-5 sm:px-9 py-2 sm:py-3 rounded-2xl border transition-all ${
+                className={`compact-chord-card animate-chord-pop relative flex flex-col items-center justify-center px-5 sm:px-9 py-2 sm:py-3 rounded-2xl border transition-all ${
                   justCompleted
                     ? 'bg-emerald-500/12 border-emerald-400/50'
-                    : 'bg-slate-900/70 border-slate-800/90'
+                    : 'bg-white/[0.03] border-white/[0.08]'
                 }`}
               >
                 {justCompleted && (
@@ -1372,7 +1396,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                       {prompt.romanNumeral}
                     </span>
                   )}
-                  <h2 className="compact-rock-title text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-50 leading-none">
+                  <h2 className="compact-chord-title text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-50 leading-none">
                     {prompt.symbol}
                   </h2>
                 </div>
@@ -1436,88 +1460,48 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               </div>
             </div>
 
-            {/* Interactive 2-Hand Live Beat Timeline (RH + LH Step Grid) */}
-            <div className="compact-rhythm-grid w-full max-w-4xl rounded-xl bg-slate-900/75 border border-slate-800/90 px-2.5 py-1.5">
-              <div
-                className="grid gap-0.5 sm:gap-1 items-center text-center"
-                style={{
-                  gridTemplateColumns: `30px repeat(${pattern.subdivision}, minmax(0, 1fr))`,
-                }}
-              >
-                {/* Header Beat Row (shows current Bar X/Y for multi-bar grooves & riffs) */}
-                <span className="text-[9px] font-mono text-slate-400">
-                  {totalVisualBars > 1
-                    ? `B${currentBarInPhrase + 1}/${totalVisualBars}`
-                    : '4/4'}
-                </span>
-                {stepLabels.map((lbl, idx) => (
-                  <span
-                    key={`lbl-${idx}`}
-                    className={`compact-rhythm-cell text-[10px] font-mono font-semibold rounded transition ${
-                      activeStep === idx
-                        ? 'bg-emerald-400 text-slate-950'
-                        : idx % (pattern.subdivision / 4) === 0
-                          ? 'text-slate-300'
-                          : 'text-slate-600'
-                    }`}
-                  >
-                    {lbl}
-                  </span>
-                ))}
+            {/* Upgraded 2-Lane Interactive Mini Piano Roll (Pitch Contour + Note Durations) */}
+            <RockPianoRoll
+              barEvents={previewBarEvents}
+              subdivision={pattern.subdivision}
+              activeStep={activeStep}
+              barLabel={
+                totalVisualBars > 1
+                  ? `B${currentBarInPhrase + 1}/${totalVisualBars}`
+                  : '4/4'
+              }
+              rhLabels={activeRhVisual}
+              lhLabels={activeLhVisual}
+            />
+          </div>
 
-                {/* RH Row */}
-                <span className="text-[10px] font-mono font-bold text-sky-400">
-                  RH
+          {/* Live Left-Hand Bass Monitor Capsule (visible even when LH plays C2–B2 below C3–C5!) */}
+          <div className="compact-hide-short shrink-0 w-full max-w-6xl mx-auto px-3 sm:px-5 pb-1 flex items-center justify-between text-[11px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-200 font-mono font-semibold shrink-0">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    liveBassMidi.length > 0
+                      ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]'
+                      : 'bg-violet-400'
+                  }`}
+                />
+                <span>LH 貝斯</span>
+                <span className="text-slate-100">
+                  {displayedBassLabels.join(' + ')}
                 </span>
-                {activeRhVisual.map((sym, idx) => {
-                  const isRest = sym === '·' || sym === '—' || sym === '⌒';
-                  const isActive = activeStep === idx;
-                  return (
-                    <span
-                      key={`rh-${currentBarInPhrase}-${idx}`}
-                      className={`compact-rhythm-cell py-0.5 rounded text-[10px] font-mono font-bold transition ${
-                        isActive
-                          ? 'bg-sky-400 text-slate-950 scale-105'
-                          : isRest
-                            ? 'text-slate-600'
-                            : sym === '>' || sym === '⚡' || sym === '▲' || sym.startsWith('♯')
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
-                              : 'bg-sky-500/15 text-sky-300'
-                      }`}
-                    >
-                      {sym}
-                    </span>
-                  );
-                })}
-
-                {/* LH Row */}
-                <span className="text-[10px] font-mono font-bold text-violet-400">
-                  LH
-                </span>
-                {activeLhVisual.map((sym, idx) => {
-                  const isRest = sym === '·' || sym === '—' || sym === '⌒';
-                  const isActive = activeStep === idx;
-                  return (
-                    <span
-                      key={`lh-${currentBarInPhrase}-${idx}`}
-                      className={`compact-rhythm-cell py-0.5 rounded text-[10px] font-mono font-bold transition ${
-                        isActive
-                          ? 'bg-violet-400 text-slate-950 scale-105'
-                          : isRest
-                            ? 'text-slate-600'
-                            : 'bg-violet-500/15 text-violet-300'
-                      }`}
-                    >
-                      {sym}
-                    </span>
-                  );
-                })}
-              </div>
+              </span>
+              <span className="hidden md:inline text-[10px] text-slate-500 font-mono truncate">
+                {pattern.lhSummary}
+              </span>
             </div>
+            <span className="hidden lg:inline text-[10px] text-slate-500 font-mono truncate ml-2">
+              RH: {pattern.rhSummary}
+            </span>
           </div>
 
           {/* 2-Octave Interactive Piano Keyboard */}
-          <div className="compact-rock-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[34dvh] min-h-[126px] max-h-[220px]">
+          <div className="compact-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[33dvh] min-h-[122px] max-h-[215px]">
             <PianoKeyboard
               minMidi={minMidi}
               activeMidi={mergedActiveMidi}
@@ -1541,15 +1525,15 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
             />
           </div>
 
-          {/* Bottom Bar for Style Lab */}
-          <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-slate-800/80 bg-slate-950/95 overflow-x-auto no-scrollbar">
+          {/* Bottom Bar for Style Lab (Monochrome Studio Chrome) */}
+          <footer className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 border-t border-white/[0.08] bg-[#030712]/95 overflow-x-auto no-scrollbar">
             {/* Octave Range */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 shrink-0 whitespace-nowrap">
+            <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl p-0.5 shrink-0 whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => onShiftOctave(-12)}
                 disabled={minMidi <= 36}
-                className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-300 hover:bg-white/[0.08] disabled:opacity-30 cursor-pointer"
                 aria-label="降低八度"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -1561,7 +1545,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 type="button"
                 onClick={() => onShiftOctave(12)}
                 disabled={minMidi >= 60}
-                className="compact-btn p-1.5 rounded-md text-slate-300 hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-300 hover:bg-white/[0.08] disabled:opacity-30 cursor-pointer"
                 aria-label="升高八度"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1576,7 +1560,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                   if (isLooping) stopAllPlayback();
                   playOneBarDemo(currentSolution, barCounter, nextChordSymbol);
                 }}
-                className="compact-btn flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 whitespace-nowrap transition cursor-pointer"
+                className="flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-semibold text-xs sm:text-sm shadow-sm whitespace-nowrap transition cursor-pointer"
               >
                 <Volume2 className="w-4 h-4 shrink-0" />
                 <span>{useRhythmDemo ? '聽本小節節奏示範' : '聽本和弦示範'}</span>
@@ -1585,10 +1569,10 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
               <button
                 type="button"
                 onClick={onToggleShowRootMarker}
-                className={`compact-btn flex items-center gap-1 px-2.5 py-2 rounded-xl border text-[11px] font-medium whitespace-nowrap transition cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                   showRootMarker
-                    ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200'
-                    : 'bg-slate-900 border-slate-800 text-slate-400'
+                    ? 'bg-slate-100 border-slate-100 text-slate-950 font-semibold'
+                    : 'bg-white/[0.04] border-white/[0.08] text-slate-400 hover:text-slate-100'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -1602,7 +1586,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                 type="button"
                 onClick={stepBackward}
                 disabled={!canGoPrev}
-                className="compact-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer disabled:opacity-35"
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs text-slate-200 whitespace-nowrap transition cursor-pointer disabled:opacity-30"
               >
                 <SkipBack className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">上一個</span>
@@ -1613,7 +1597,7 @@ export const RockStyleStudio: React.FC<RockStyleStudioProps> = ({
                   if (isLooping) stopAllPlayback();
                   stepForward(undefined, true);
                 }}
-                className="compact-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 whitespace-nowrap transition cursor-pointer"
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs text-slate-200 whitespace-nowrap transition cursor-pointer"
               >
                 <span className="hidden sm:inline">下一個</span>
                 <SkipForward className="w-3.5 h-3.5 shrink-0" />

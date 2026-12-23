@@ -1,15 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Note } from 'tonal';
 import { pianoEngine, type AudioEngineStatus } from './audio/pianoEngine';
+import { metronomeEngine } from './audio/metronomeEngine';
 import { BottomBar } from './components/BottomBar';
 import { ChallengeSummaryModal } from './components/ChallengeSummaryModal';
 import { ChordStage } from './components/ChordStage';
 import { CubeDanceStudio } from './components/CubeDanceStudio';
 import { ModeStrip } from './components/ModeStrip';
 import { PianoKeyboard } from './components/PianoKeyboard';
+import { ProgressModal } from './components/ProgressModal';
+import { ReferenceStudio } from './components/ReferenceStudio';
 import { RockStyleStudio } from './components/RockStyleStudio';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SoundbrennerMetronome } from './components/SoundbrennerMetronome';
+import { StudioHome } from './components/StudioHome';
 import { TopNav } from './components/TopNav';
+import { VirtualPianoStudio } from './components/VirtualPianoStudio';
+import { VoiceLeadingArcs } from './components/VoiceLeadingArcs';
 import { PROGRESSION_PRESETS } from './data/presets';
 import {
   buildInversionVoicing,
@@ -28,7 +35,19 @@ import {
 import { solveSmartVoiceLeading } from './engine/voiceLeading';
 import { useComputerKeyboard } from './hooks/useComputerKeyboard';
 import { useMidi } from './hooks/useMidi';
-import { loadPersistedState, savePersistedState } from './utils/storage';
+import {
+  getTodayDateString,
+  loadPersistedState,
+  normalizeAnalytics,
+  savePersistedState,
+  type PracticeAnalytics,
+  type StudioThemeId,
+} from './utils/storage';
+import {
+  hapticChordSuccess,
+  hapticWrongNote,
+  setHapticsEnabled as syncEngineHaptics,
+} from './utils/haptics';
 import type {
   ChordAttemptRecord,
   ChordPrompt,
@@ -38,6 +57,7 @@ import type {
   ProgressionPreset,
   RandomChordPool,
   RandomScaleType,
+  ReferenceSubTab,
   SavedProgression,
   StruggledChordSummary,
   VoicingStyle,
@@ -61,11 +81,30 @@ export const App: React.FC = () => {
   // Hydrate saved user preferences from localStorage once on initial load
   const initialSaved = useMemo(() => loadPersistedState(), []);
 
-  // Core navigation & viewport settings
+  // Core navigation, mood theme, haptics & viewport settings
+  const [activeView, setActiveView] = useState<'home' | 'studio'>('home');
+  const [referenceSubTab, setReferenceSubTab] =
+    useState<ReferenceSubTab>('chords');
+  const [inspectedChordSymbol, setInspectedChordSymbol] = useState<string | null>(
+    null
+  );
+  const [inspectedKey, setInspectedKey] = useState<string | null>(null);
+  const [returnPracticeMode, setReturnPracticeMode] =
+    useState<PracticeMode | null>(null);
+  const [theme, setTheme] = useState<StudioThemeId>(
+    initialSaved.theme ?? 'oled'
+  );
+  const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(
+    initialSaved.hapticsEnabled ?? true
+  );
   const [mode, setMode] = useState<PracticeMode>(
     initialSaved.mode ?? 'voice-leading'
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [metronomeOpen, setMetronomeOpen] = useState(false);
+  const [metronomeRunning, setMetronomeRunning] = useState(false);
+  const [metronomeBpm, setMetronomeBpm] = useState(100);
   const [minMidi, setMinMidi] = useState(initialSaved.minMidi ?? 48); // Default C3–C5 (48..72)
   const maxMidi = minMidi + 24;
 
@@ -82,6 +121,12 @@ export const App: React.FC = () => {
   );
   const [showRootMarker, setShowRootMarker] = useState(
     initialSaved.showRootMarker ?? true
+  );
+  const [showVoiceArcs, setShowVoiceArcs] = useState(
+    initialSaved.showVoiceArcs ?? true
+  );
+  const [analytics, setAnalytics] = useState<PracticeAnalytics>(() =>
+    normalizeAnalytics(initialSaved.analytics)
   );
 
   // Input state: on-screen piano always accumulates selected keys cleanly; MIDI & keyboard use real-time hold
@@ -210,20 +255,47 @@ export const App: React.FC = () => {
   const challengeSeqRef = useRef<string[]>([]);
   const currentPromptRef = useRef<ChordPrompt | null>(null);
 
-  // Subscribe to piano engine status
+  // Subscribe to piano engine & Soundbrenner metronome status
   useEffect(() => {
-    return pianoEngine.subscribe(setAudioStatus);
+    const unsubAudio = pianoEngine.subscribe(setAudioStatus);
+    const unsubMetro = metronomeEngine.subscribeState((ms) => {
+      setMetronomeRunning(ms.running);
+      setMetronomeBpm(ms.bpm);
+    });
+    return () => {
+      unsubAudio();
+      unsubMetro();
+    };
   }, []);
+
+  // Sync theme attribute on <html> & browser meta theme-color + haptics engine
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        theme === 'ivory' ? '#f3efe6' : theme === 'morandi' ? '#111419' : '#000000'
+      );
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    syncEngineHaptics(hapticsEnabled);
+  }, [hapticsEnabled]);
 
   // Persist all user preferences & saved progressions automatically to localStorage
   useEffect(() => {
     savePersistedState({
       mode,
+      theme,
+      hapticsEnabled,
       minMidi,
       demoStyle,
       autoPlayOnStep,
       playBassRoot,
       showRootMarker,
+      showVoiceArcs,
       drillConfig,
       drillCompletedCount,
       selectedPresetId: selectedPreset.id,
@@ -245,14 +317,18 @@ export const App: React.FC = () => {
       metronomeSound,
       challengeShowHints,
       bestStreakAllTime,
+      analytics,
     });
   }, [
     mode,
+    theme,
+    hapticsEnabled,
     minMidi,
     demoStyle,
     autoPlayOnStep,
     playBassRoot,
     showRootMarker,
+    showVoiceArcs,
     drillConfig,
     drillCompletedCount,
     selectedPreset.id,
@@ -274,7 +350,31 @@ export const App: React.FC = () => {
     metronomeSound,
     challengeShowHints,
     bestStreakAllTime,
+    analytics,
   ]);
+
+  // Track daily practice count & 12-key Circle-of-Fifths mastery
+  const recordCompletedChord = useCallback((rootNote: string) => {
+    const chroma = Note.chroma(rootNote);
+    const canonicalKey =
+      chroma !== undefined
+        ? CIRCLE_OF_FIFTHS_KEYS.find((k) => Note.chroma(k) === chroma)
+        : undefined;
+    const today = getTodayDateString();
+    setAnalytics((prev) => {
+      const sameDay = prev.todayDate === today;
+      const nextKeyCounts = { ...prev.keyCounts };
+      if (canonicalKey) {
+        nextKeyCounts[canonicalKey] = (nextKeyCounts[canonicalKey] ?? 0) + 1;
+      }
+      return {
+        todayDate: today,
+        todayCount: sameDay ? prev.todayCount + 1 : 1,
+        totalCompleted: prev.totalCompleted + 1,
+        keyCounts: nextKeyCounts,
+      };
+    });
+  }, []);
 
   // Transposed active progression chords for Mode B (and Mode C when source='progression')
   const activeProgressionChords = useMemo(() => {
@@ -552,8 +652,9 @@ export const App: React.FC = () => {
     return merged;
   }, [heldNotes, latchedNotes]);
 
-  // Flash wrong note gently for 420ms
+  // Flash wrong note gently for 420ms + subtle physical haptic feedback
   const triggerWrongFlash = useCallback((midi: number) => {
+    hapticWrongNote();
     setWrongFlashMidi((prev) => {
       const next = new Set(prev);
       next.add(midi);
@@ -1008,6 +1109,8 @@ export const App: React.FC = () => {
           setBestStreakAllTime((best) => Math.max(best, next));
           return next;
         });
+        recordCompletedChord(currentPrompt.root);
+        hapticChordSuccess();
       }
       return;
     }
@@ -1015,6 +1118,8 @@ export const App: React.FC = () => {
     // Mode A & Mode B completion -> crisp feedback pulse & smooth advance
     advancingRef.current = true;
     setJustCompleted(true);
+    hapticChordSuccess();
+    recordCompletedChord(currentPrompt.root);
     if (mode === 'drill') {
       setDrillCompletedCount((c) => c + 1);
     }
@@ -1031,6 +1136,7 @@ export const App: React.FC = () => {
     mode,
     challengeActive,
     advancePracticeChord,
+    recordCompletedChord,
   ]);
 
   // Start a Tempo Challenge round (with optional custom missed-chord list)
@@ -1249,6 +1355,58 @@ export const App: React.FC = () => {
     setMode(nextMode);
   };
 
+  const handleOpenStudio = (
+    targetMode: PracticeMode,
+    refSubTab?: ReferenceSubTab
+  ) => {
+    handleModeChange(targetMode);
+    if (refSubTab) {
+      setReferenceSubTab(refSubTab);
+    }
+    if (targetMode !== 'reference') {
+      setReturnPracticeMode(null);
+    }
+    setActiveView('studio');
+  };
+
+  const handleInspectChordFromPractice = (symbol: string) => {
+    setReturnPracticeMode(mode);
+    setInspectedChordSymbol(symbol);
+    setReferenceSubTab('chords');
+    handleModeChange('reference');
+    setActiveView('studio');
+  };
+
+  const handleInspectKeyFromPractice = () => {
+    const activeKey =
+      mode === 'diatonic-random'
+        ? randomKey
+        : mode === 'voice-leading'
+          ? transposeKey
+          : currentPrompt.root;
+    setReturnPracticeMode(mode);
+    setInspectedKey(activeKey);
+    setReferenceSubTab('circle');
+    handleModeChange('reference');
+    setActiveView('studio');
+  };
+
+  const handleCycleTheme = () => {
+    const order: StudioThemeId[] = ['oled', 'morandi', 'ivory'];
+    setTheme((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+  };
+
+  const handleGoHome = () => {
+    if (challengeActive) stopChallenge();
+    if (vlLoopPlaying) {
+      setVlLoopPlaying(false);
+      pianoEngine.stopDemo();
+    }
+    pianoEngine.sharpCut();
+    setReturnPracticeMode(null);
+    setActiveView('home');
+  };
+
   // Play Voicing Demo handler
   const handlePlayDemo = useCallback(
     (styleOverride?: 'block' | 'arpeggio') => {
@@ -1282,7 +1440,15 @@ export const App: React.FC = () => {
     onPrevChord: handlePrevChord,
     onNextChord: handleSkipChord,
     enabled:
-      !settingsOpen && !summaryOpen && mode !== 'styles' && mode !== 'cube-dance',
+      activeView === 'studio' &&
+      !settingsOpen &&
+      !summaryOpen &&
+      !progressOpen &&
+      !metronomeOpen &&
+      mode !== 'styles' &&
+      mode !== 'cube-dance' &&
+      mode !== 'reference' &&
+      mode !== 'virtual-piano',
   });
 
   // Challenge analytics summary
@@ -1433,17 +1599,45 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col bg-slate-950 text-slate-50 overflow-hidden">
-      {/* Top Navigation & MIDI Status */}
-      <TopNav
-        mode={mode}
-        onModeChange={handleModeChange}
-        midiState={midiState}
-        audioStatus={audioStatus}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <div className="theme-canvas h-[100dvh] w-full flex flex-col overflow-hidden">
+      {activeView === 'home' ? (
+        <StudioHome
+          lastMode={mode}
+          midiState={midiState}
+          audioStatus={audioStatus}
+          analytics={analytics}
+          bestStreakAllTime={bestStreakAllTime}
+          metronomeRunning={metronomeRunning}
+          metronomeBpm={metronomeBpm}
+          theme={theme}
+          hapticsEnabled={hapticsEnabled}
+          onChangeTheme={setTheme}
+          onToggleHaptics={() => setHapticsEnabled((v) => !v)}
+          onOpenStudio={handleOpenStudio}
+          onOpenMetronome={() => setMetronomeOpen(true)}
+          onOpenProgress={() => setProgressOpen(true)}
+        />
+      ) : (
+        <>
+          {/* Focused Studio Header with Home + Quick Workspace Switcher */}
+          <TopNav
+            mode={mode}
+            referenceSubTab={referenceSubTab}
+            theme={theme}
+            onCycleTheme={handleCycleTheme}
+            onGoHome={handleGoHome}
+            onSelectStudio={handleOpenStudio}
+            midiState={midiState}
+            audioStatus={audioStatus}
+            todayCount={analytics.todayCount}
+            metronomeRunning={metronomeRunning}
+            metronomeBpm={metronomeBpm}
+            onOpenMetronome={() => setMetronomeOpen(true)}
+            onOpenProgress={() => setProgressOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
 
-      {mode === 'styles' ? (
+          {mode === 'styles' ? (
         <RockStyleStudio
           minMidi={minMidi}
           onShiftOctave={handleShiftOctave}
@@ -1452,13 +1646,76 @@ export const App: React.FC = () => {
           playBassRoot={playBassRoot}
           externalActiveMidi={heldNotes}
         />
+      ) : mode === 'reference' ? (
+        <ReferenceStudio
+          minMidi={minMidi}
+          onShiftOctave={handleShiftOctave}
+          externalActiveMidi={heldNotes}
+          subTab={referenceSubTab}
+          onSubTabChange={setReferenceSubTab}
+          initialChordSymbol={inspectedChordSymbol}
+          initialKey={inspectedKey}
+          returnLabel={
+            returnPracticeMode === 'drill'
+              ? '和弦閃卡'
+              : returnPracticeMode === 'voice-leading' ||
+                  returnPracticeMode === 'diatonic-random' ||
+                  returnPracticeMode === 'chromatic-random'
+                ? '聲部連接'
+                : null
+          }
+          onReturnToPractice={
+            returnPracticeMode
+              ? () => {
+                  const target = returnPracticeMode;
+                  setReturnPracticeMode(null);
+                  handleOpenStudio(target);
+                }
+              : undefined
+          }
+        />
+      ) : mode === 'virtual-piano' ? (
+        <VirtualPianoStudio externalActiveMidi={heldNotes} />
       ) : mode === 'cube-dance' ? (
-        <CubeDanceStudio />
+        <>
+          <div className="compact-bar shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-1.5 border-b border-white/[0.06] bg-[#030712]/80">
+            <div className="flex items-center bg-white/[0.04] p-0.5 rounded-lg border border-white/[0.08]">
+              {(
+                [
+                  { id: 'voice-leading', label: '經典進行' },
+                  { id: 'diatonic-random', label: '同調隨機' },
+                  { id: 'chromatic-random', label: '不限調' },
+                  { id: 'cube-dance', label: 'Cube Dance' },
+                ] as { id: PracticeMode; label: string }[]
+              ).map((sm) => (
+                <button
+                  key={sm.id}
+                  type="button"
+                  onClick={() => handleModeChange(sm.id)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap transition cursor-pointer ${
+                    mode === sm.id
+                      ? 'bg-slate-100 text-slate-950 font-semibold'
+                      : 'text-slate-400 hover:text-slate-100'
+                  }`}
+                >
+                  {sm.label}
+                </button>
+              ))}
+            </div>
+            <span className="hidden sm:inline text-[11px] text-slate-500">
+              Dmitri Tymoczko 3D 三和弦聲部連接幾何圖譜
+            </span>
+          </div>
+          <div data-surface="dark-hardware" className="flex-1 min-h-0 flex flex-col bg-[#030712] text-slate-50 overflow-hidden">
+            <CubeDanceStudio />
+          </div>
+        </>
       ) : (
         <>
           {/* Compact Mode-Specific Quick Controls */}
           <ModeStrip
         mode={mode}
+        onModeChange={handleModeChange}
         drillConfig={drillConfig}
         drillCompletedCount={drillCompletedCount}
         onToggleBlindMode={() =>
@@ -1548,10 +1805,28 @@ export const App: React.FC = () => {
         challengeHitCurrent={challengeHitCurrent}
         matchedCount={currentEvaluation.matchedCount}
         isOpeningFreeVoicing={isOpeningFreeVoicing}
+        onSwipePrev={canGoPrev ? handlePrevChord : undefined}
+        onSwipeNext={canGoNext ? handleSkipChord : undefined}
+        onLongPressArpeggio={() => handlePlayDemo('arpeggio')}
+        onInspectChord={handleInspectChordFromPractice}
+        onInspectKey={handleInspectKeyFromPractice}
       />
 
-      {/* Responsive 2-Octave Multi-Touch Interactive Piano Keyboard */}
-      <div className="compact-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[36dvh] min-h-[132px] max-h-[240px]">
+      {/* Responsive 2-Octave Multi-Touch Interactive Piano Keyboard + SVG Voice Leading Arcs */}
+      <div className="shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4">
+        <VoiceLeadingArcs
+          minMidi={minMidi}
+          movements={currentPrompt.voiceLeadingStats?.movements ?? []}
+          visible={
+            showVoiceArcs &&
+            showKeyboardHints &&
+            (mode === 'voice-leading' ||
+              mode === 'diatonic-random' ||
+              mode === 'chromatic-random')
+          }
+        />
+      </div>
+      <div className="compact-piano-wrap shrink-0 w-full max-w-6xl mx-auto px-2 sm:px-4 pb-2 h-[35dvh] min-h-[126px] max-h-[232px]">
         <PianoKeyboard
           minMidi={minMidi}
           activeMidi={activeMidi}
@@ -1571,7 +1846,7 @@ export const App: React.FC = () => {
         />
       </div>
 
-      {/* Fixed Bottom Action Bar with Play Voicing Demo */}
+      {/* Fixed Bottom Action Bar with Play Voicing Demo + Display/Audio Popover */}
       <BottomBar
         minMidi={minMidi}
         onShiftOctave={handleShiftOctave}
@@ -1595,7 +1870,11 @@ export const App: React.FC = () => {
         onTogglePlayBassRoot={() => setPlayBassRoot((v) => !v)}
         showRootMarker={showRootMarker}
         onToggleShowRootMarker={() => setShowRootMarker((v) => !v)}
+        showVoiceArcs={showVoiceArcs}
+        onToggleShowVoiceArcs={() => setShowVoiceArcs((v) => !v)}
       />
+        </>
+      )}
         </>
       )}
 
@@ -1643,6 +1922,20 @@ export const App: React.FC = () => {
         onChallengeLengthChange={setChallengeLength}
         challengeShowHints={challengeShowHints}
         onToggleChallengeShowHints={() => setChallengeShowHints((v) => !v)}
+      />
+
+      {/* Global Soundbrenner-Style Studio Metronome */}
+      <SoundbrennerMetronome
+        open={metronomeOpen}
+        onClose={() => setMetronomeOpen(false)}
+      />
+
+      {/* Daily Progress & 12-Key Mastery Modal */}
+      <ProgressModal
+        open={progressOpen}
+        onClose={() => setProgressOpen(false)}
+        analytics={analytics}
+        bestStreakAllTime={bestStreakAllTime}
       />
 
       {/* Tempo Challenge Post-Session Summary Modal */}

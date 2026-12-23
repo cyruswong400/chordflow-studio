@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Note } from 'tonal';
 import { SEMITONE_OFFSET_TO_KEY } from '../hooks/useComputerKeyboard';
+import { hapticKeyTap } from '../utils/haptics';
 
 const BLACK_KEY_CHROMAS = new Set([1, 3, 6, 8, 10]);
 
@@ -136,6 +137,7 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
   ) => {
     e.preventDefault();
     e.stopPropagation();
+    hapticKeyTap();
     onToggleKey(midi);
   };
 
@@ -144,11 +146,14 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
 
   return (
     <div
-      className="relative w-full h-full select-none touch-none rounded-xl overflow-hidden bg-slate-900/90 p-1 sm:p-1.5 border border-slate-800/90 shadow-2xl shadow-black/60"
+      data-surface="dark-hardware"
+      className="te-keybed relative w-full h-full select-none touch-none rounded-2xl overflow-hidden p-1.5 sm:p-2 border border-white/[0.1]"
       role="application"
       aria-label="互動鋼琴鍵盤"
     >
-      <div className="relative w-full h-full">
+      {/* Classic Piano Felt Accent Strip (Teenage Engineering × Acoustic Grand hardware detail) */}
+      <div className="te-felt-strip absolute top-1.5 sm:top-2 left-1.5 sm:left-2 right-1.5 sm:right-2 h-[3px] z-30 rounded-t-sm pointer-events-none" />
+      <div className="relative w-full h-full pt-[2px]">
         {/* White Keys Layer */}
         <div className="flex w-full h-full gap-[2px]">
           {whiteKeys.map((key) => {
@@ -171,21 +176,21 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
             const finger = showHints && showFingering ? fingeringByMidi.get(key.midi) : undefined;
             const isC = key.chroma === 0;
 
-            let bgClass = 'bg-slate-100 hover:bg-white text-slate-500';
+            let bgClass = 'te-white-key text-slate-500';
             if (isHit) {
               bgClass =
-                'bg-emerald-400 text-slate-950 shadow-[inset_0_-3px_10px_rgba(16,185,129,0.5)] translate-y-[1px]';
+                'bg-emerald-400 text-slate-950 shadow-[inset_0_-3px_12px_rgba(16,185,129,0.55)] te-white-key-pressed';
             } else if (isWrong) {
               bgClass =
-                'bg-rose-400/90 text-white animate-wrong-flash translate-y-[1px]';
+                'bg-rose-400/90 text-white animate-wrong-flash te-white-key-pressed';
             } else if (isPressed) {
-              bgClass = 'bg-slate-300 text-slate-900 translate-y-[1px]';
+              bgClass = 'bg-slate-300 text-slate-900 te-white-key-pressed';
             } else if (isCommon) {
               bgClass =
-                'bg-amber-200/95 text-amber-950 ring-2 ring-inset ring-amber-400';
+                'bg-gradient-to-b from-amber-100 via-amber-200/95 to-amber-300/90 text-amber-950 ring-2 ring-inset ring-amber-400/90';
             } else if (isMoving) {
               bgClass =
-                'bg-sky-200/95 text-sky-950 ring-2 ring-inset ring-sky-400';
+                'bg-gradient-to-b from-sky-100 via-sky-200/95 to-sky-300/85 text-sky-950 ring-2 ring-inset ring-sky-400/90';
             }
 
             return (
@@ -295,23 +300,22 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
           const offset = BLACK_KEY_OFFSETS[key.chroma] ?? 0;
           const leftPct = (key.whiteIndex + 1 + offset) * whiteWidthPct;
 
-          let bgClass =
-            'bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border-slate-700/80 text-slate-300';
+          let bgClass = 'te-black-key border-white/[0.1] text-slate-300';
           if (isHit) {
             bgClass =
-              'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-300 text-slate-950 translate-y-[1px]';
+              'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-200 text-slate-950 te-black-key-pressed';
           } else if (isWrong) {
             bgClass =
-              'bg-rose-500 border-rose-300 text-white animate-wrong-flash translate-y-[1px]';
+              'bg-rose-500 border-rose-300 text-white animate-wrong-flash te-black-key-pressed';
           } else if (isPressed) {
             bgClass =
-              'bg-slate-700 border-slate-500 text-white translate-y-[1px]';
+              'bg-slate-700 border-slate-400 text-white te-black-key-pressed';
           } else if (isCommon) {
             bgClass =
-              'bg-gradient-to-b from-amber-400 to-amber-500 border-amber-300 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)]';
+              'bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 border-amber-200 text-slate-950 shadow-[0_0_14px_rgba(245,158,11,0.5)]';
           } else if (isMoving) {
             bgClass =
-              'bg-gradient-to-b from-sky-400 to-sky-500 border-sky-300 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.45)]';
+              'bg-gradient-to-b from-sky-300 via-sky-400 to-sky-500 border-sky-200 text-slate-950 shadow-[0_0_14px_rgba(56,189,248,0.5)]';
           }
 
           return (
